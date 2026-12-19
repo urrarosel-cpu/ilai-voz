@@ -114,6 +114,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--brand)}
   <div id="onote" class="note red" hidden></div>
   <div id="otext"></div>
   <p id="owait" style="text-align:center;font-weight:700" hidden>Preparando la voz…</p>
+  <button id="oplay" class="big" style="margin:0 0 10px" hidden>▶ Tocar para escuchar</button>
   <p id="ovoice" class="muted" style="text-align:center" hidden>No se pudo usar la voz. Muestra esta pantalla a la persona.</p>
   <div id="obtns">
     <button id="orep"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>Repetir</button>
@@ -196,6 +197,8 @@ function pickVoice(){
   return voices[0]||null;
 }
 let lastText='';
+const NP=new Audio();NP.preload='auto';NP.setAttribute('playsinline','');
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=';
 /* Audios grabados (voz Sharvard). Si una frase no tiene audio, usa la voz del teléfono. */
 let AUD={},AUDS={sharvard:{},v3:{}},player=null;
 const loadIdx=(k,u)=>fetch(u).then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object'){AUDS[k]=j;pickAud()}}).catch(()=>{});
@@ -237,18 +240,23 @@ function speak(text){
     }catch(e){}
   }
   if(S.settings.neural!==false&&voz&&voz.isReady()){
+    /* El teléfono solo deja sonar audio pedido con un toque: se "despierta" el reproductor ahora,
+       mientras se prepara la voz, y se reutiliza cuando el audio está listo. */
     const my=++tok;$('owait').hidden=false;
+    try{NP.src=SILENT;NP.play().catch(()=>{})}catch(e){}
     voz.synth(text).then(b=>{
       if(my!==tok)return;
       $('owait').hidden=true;
-      player=new Audio(URL.createObjectURL(b));player.playbackRate=rateOf();
-      player.play().catch(()=>{player=null;ttsSpeak(text)});
+      if(NP.dataset.url)URL.revokeObjectURL(NP.dataset.url);
+      NP.dataset.url=URL.createObjectURL(b);
+      NP.src=NP.dataset.url;NP.playbackRate=rateOf();player=NP;
+      NP.play().catch(()=>{$('oplay').hidden=false});
     }).catch(()=>{if(my===tok){$('owait').hidden=true;ttsSpeak(text)}});
     return true;
   }
   return ttsSpeak(text);
 }
-function stop(){tok++;const w=$('owait');if(w)w.hidden=true;try{synth&&synth.cancel()}catch(e){}try{if(player){player.pause();player=null}}catch(e){}}
+function stop(){tok++;const w=$('owait');if(w)w.hidden=true;const pb=$('oplay');if(pb)pb.hidden=true;try{synth&&synth.cancel()}catch(e){}try{if(player){player.pause();player=null}}catch(e){}}
 
 /* ---------- Pantalla completa ---------- */
 function show(text,{note='',record=true}={}){
@@ -264,6 +272,7 @@ function show(text,{note='',record=true}={}){
 function closeOver(){stop();$('over').classList.remove('open')}
 $('orep').onclick=()=>{$('ovoice').hidden=speak(lastText)};
 $('ostop').onclick=stop;
+$('oplay').onclick=()=>{$('oplay').hidden=true;player=NP;NP.play().catch(()=>ttsSpeak(lastText))};
 $('oclose').onclick=closeOver;
 document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>show(b.dataset.q,{record:false}));
 
