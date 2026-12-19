@@ -195,7 +195,7 @@ function pickVoice(){
   return voices[0]||null;
 }
 let lastText='';
-/* Audios grabados (voz Catalina). Si una frase no tiene audio, usa la voz del teléfono. */
+/* Audios grabados (voz Sharvard). Si una frase no tiene audio, usa la voz del teléfono. */
 let AUD={},player=null;
 fetch('audio/index.json').then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object')AUD=j}).catch(()=>{});
 function ttsSpeak(text){
@@ -317,7 +317,7 @@ const V={
   const s=S.settings,cv=pickVoice();
   return `<div class="set"><label for="nm">Nombre para el saludo</label><input type="text" id="nm" value="${esc(s.name)}" placeholder="Opcional"></div>
   <div class="set"><label>Tamaño de letra</label><div class="seg">${[1,1.15,1.3,1.5].map((f,i)=>`<button class="${s.font===f?'sel':''}" data-font="${f}" style="font-size:${.8+i*.15}rem">A</button>`).join('')}</div></div>
-  <div class="set"><div class="sw"><label for="rv" style="margin:0">Usar voz grabada (Catalina) en las frases fijas</label><input type="checkbox" id="rv" ${s.recorded!==false?'checked':''}></div>
+  <div class="set"><div class="sw"><label for="rv" style="margin:0">Usar voz grabada (Sharvard) en las frases fijas</label><input type="checkbox" id="rv" ${s.recorded!==false?'checked':''}></div>
    <p class="muted" style="margin:6px 0 0">${Object.keys(AUD).length?Object.keys(AUD).length+' frases grabadas.':'Todavía no hay frases grabadas.'} Lo que se escribe a mano usa la voz del teléfono.</p></div>
   <div class="set"><label for="vc">Voz del teléfono</label>
    ${voices.length?`<select id="vc"><option value="">Automática${cv?` (${esc(cv.name)})`:''}</option>${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select>`

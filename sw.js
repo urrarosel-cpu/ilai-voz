@@ -1,5 +1,5 @@
 // ILAI Voz: guarda la app y sus audios en el teléfono para que funcione sin internet.
-const CACHE = 'ilaivoz-v2';
+const CACHE = 'ilaivoz-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'audio/index.json'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
