@@ -1,5 +1,5 @@
 // ILAI Voz: guarda la app, sus audios y la voz en el teléfono para que funcione sin internet.
-const CACHE = 'ilaivoz-v7';
+const CACHE = 'ilaivoz-v8';
 const BIG = 'ilaivoz-voz-v1'; // modelo de voz y motor (pesados, no cambian)
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'audio/index.json', 'audio-v3/index.json', 'voz.js', 'vendor/piper_phonemize.mjs', 'vendor/ort.wasm.min.js'];

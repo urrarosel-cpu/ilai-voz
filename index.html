@@ -31,11 +31,18 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
 header h1{flex:1;margin:0;font-size:1.25rem;line-height:1.1}
 header h1 small{display:block;font-size:.7rem;font-weight:400;color:var(--soft)}
 .ib{background:var(--card);border:2px solid var(--line);padding:0 14px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem}
-.help{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--red);color:#fff;font-size:1.5rem;font-weight:800;min-height:96px;margin:4px 0 14px;box-shadow:0 4px 0 #8e1b1b}
+.help{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--red);color:#fff;font-size:1.5rem;font-weight:800;min-height:84px;margin:0 0 12px;box-shadow:0 4px 0 #8e1b1b}
 .help small{display:block;font-size:.7rem;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:128px;padding:16px;color:#fff;font-size:1.1rem;font-weight:700;text-align:left;line-height:1.15;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:112px;padding:14px;color:#fff;font-size:1.1rem;font-weight:700;text-align:left;line-height:1.15;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .tile svg{width:2em;height:2em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.top p{margin:0;font-size:1.15rem}
+.cardbtn{display:flex;align-items:center;gap:8px;background:var(--brand);color:#fff;padding:8px 14px;text-align:left;font-weight:800;font-size:.9rem;line-height:1.1}
+.cardbtn small{display:block;font-weight:500;font-size:.65rem;opacity:.9}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;gap:10px}
+.grid.three .tile{min-height:84px;padding:10px;align-items:center;justify-content:center;text-align:center;font-size:.85rem;gap:6px}
+.grid.three .tile svg{width:1.7em;height:1.7em}
 .tile.light{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;min-height:96px}
 .sec{margin:20px 0 8px;font-size:.8rem;font-weight:700;color:var(--soft)}
 .list{display:flex;flex-direction:column;gap:10px}
@@ -295,17 +302,16 @@ function phraseRow(p,k){
 const V={
  inicio(){
   const nm=S.settings.name.trim();
-  return `${nm?`<p style="margin:0 0 6px;font-size:1.1rem">Hola, <b>${esc(nm)}</b></p>`:''}
+  return `<div class="top"><p>${nm?`Hola, <b>${esc(nm)}</b>`:''}</p><button class="cardbtn" id="cardsay">${ic('tarjeta')}<span>Mi tarjeta<small>No puedo hablar</small></span></button></div>
   <button class="help" id="helpbtn">${ic('ayuda')}<span>AYUDA<small>Dice en voz alta que necesitas una enfermera</small></span></button>
   <div class="grid">
    ${CATS.filter(c=>c.id!=='ayuda'&&c.id!=='mias').map(c=>`<button class="tile" style="background:var(--c-${c.id})" data-go="${c.id}">${ic(c.icon)}${esc(c.title)}</button>`).join('')}
    <button class="tile" style="background:var(--c-dolor)" data-go="dolor">${ic('dolor')}Tengo dolor</button>
   </div>
-  <div class="grid" style="margin-top:12px">
-   <button class="tile light" data-go="escribir">${ic('escribir')}Escribir y decir</button>
+  <div class="grid three">
+   <button class="tile light" data-go="escribir">${ic('escribir')}Escribir</button>
    <button class="tile light" data-go="favoritos">${ic('estrella')}Favoritas</button>
-   <button class="tile light" data-go="respuestas">${ic('respuestas')}Más respuestas</button>
-   <button class="tile light" data-go="tarjeta">${ic('tarjeta')}Mi tarjeta</button>
+   <button class="tile light" data-go="respuestas">${ic('respuestas')}Respuestas</button>
   </div>`;
  },
  ayuda(){
