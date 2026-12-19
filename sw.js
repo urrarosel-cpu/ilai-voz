@@ -1,16 +1,18 @@
 // ILAI Voz: guarda la app, sus audios y la voz en el teléfono para que funcione sin internet.
-const CACHE = 'ilaivoz-v4';
+const CACHE = 'ilaivoz-v5';
 const BIG = 'ilaivoz-voz-v1'; // modelo de voz y motor (pesados, no cambian)
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
-  'audio/index.json', 'voz.js', 'vendor/piper_phonemize.mjs', 'vendor/ort.wasm.min.js'];
+  'audio/index.json', 'audio-v3/index.json', 'voz.js', 'vendor/piper_phonemize.mjs', 'vendor/ort.wasm.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(FILES);
-    try {
-      const idx = await (await fetch('audio/index.json')).json();
-      await c.addAll([...new Set(Object.values(idx))]);
-    } catch (err) { /* sin audios: la app usa otra voz */ }
+    for (const u of ['audio/index.json', 'audio-v3/index.json']) {
+      try {
+        const idx = await (await fetch(u)).json();
+        await c.addAll([...new Set(Object.values(idx))]);
+      } catch (err) { /* sin audios: la app usa otra voz */ }
+    }
   })());
   self.skipWaiting();
 });
@@ -22,7 +24,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   // Archivos pesados y audios: primero la copia guardada (no se vuelven a descargar).
-  if (/\/(models|vendor|audio)\/[^/]+\.(onnx|json|wasm|data|mp3)$/.test(url.pathname) && !url.pathname.endsWith('audio/index.json')) {
+  if (/\/(models|vendor|audio|audio-v3)\/[^/]+\.(onnx|json|wasm|data|mp3)$/.test(url.pathname) && !url.pathname.endsWith('index.json')) {
     const store = /\/(models|vendor)\//.test(url.pathname) ? BIG : CACHE;
     e.respondWith(caches.open(store).then(async c => {
       const hit = await c.match(e.request);
