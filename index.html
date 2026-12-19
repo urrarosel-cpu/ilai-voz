@@ -113,6 +113,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--brand)}
 <section id="over" role="dialog" aria-modal="true" aria-label="Mensaje">
   <div id="onote" class="note red" hidden></div>
   <div id="otext"></div>
+  <p id="owait" style="text-align:center;font-weight:700" hidden>Preparando la voz…</p>
   <p id="ovoice" class="muted" style="text-align:center" hidden>No se pudo usar la voz. Muestra esta pantalla a la persona.</p>
   <div id="obtns">
     <button id="orep"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>Repetir</button>
@@ -175,7 +176,7 @@ const KEY='ilaivoz.v1';
 let uid=Date.now();
 const nid=()=>'p'+(uid++).toString(36);
 function seedPhrases(){const out=[];for(const c in SEED)SEED[c].forEach((t,i)=>out.push({id:c+'-'+i,cat:c,text:t,fav:false,order:i}));return out}
-function fresh(){return{v:1,phrases:seedPhrases(),recent:[],settings:{name:'Ludovina',font:1,voice:'',rate:0.9,contrast:false,history:true,recorded:true}}}
+function fresh(){return{v:1,phrases:seedPhrases(),recent:[],settings:{name:'Ludovina',font:1,voice:'',rate:0.9,contrast:false,history:true,recorded:true,neural:true}}}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=fresh();
@@ -198,6 +199,17 @@ let lastText='';
 /* Audios grabados (voz Sharvard). Si una frase no tiene audio, usa la voz del teléfono. */
 let AUD={},player=null;
 fetch('audio/index.json').then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object')AUD=j}).catch(()=>{});
+/* Voz Sharvard dentro de la app: lee lo escrito y la frase de dolor, sin internet una vez descargada. */
+let voz=null,vozMsg='Preparando…',tok=0;
+const rateOf=()=>Math.min(1.5,Math.max(.6,S.settings.rate/0.9));
+function updVoz(){const e=$('vozst');if(e)e.textContent=vozMsg}
+function startVoz(){
+  if(!voz)return;
+  voz.prepare(p=>{vozMsg='Descargando la voz: '+Math.round(p*100)+'%';updVoz()})
+    .then(()=>{vozMsg='Lista: lee lo que se escribe, también sin internet.';updVoz()})
+    .catch(()=>{vozMsg='No se pudo descargar. Conéctate a internet y vuelve a abrir la app.';updVoz()});
+}
+import('./voz.js').then(m=>{voz=m;if(S.settings.neural!==false)startVoz()}).catch(()=>{vozMsg='No disponible en este teléfono. Se usa la voz del teléfono.';updVoz()});
 function ttsSpeak(text){
   try{
     if(synth&&window.SpeechSynthesisUtterance){
@@ -217,14 +229,24 @@ function speak(text){
   if(f){
     try{
       player=new Audio(f);
-      player.playbackRate=Math.min(1.5,Math.max(.6,S.settings.rate/0.9));
+      player.playbackRate=rateOf();
       player.play().catch(()=>{player=null;ttsSpeak(text)});
       return true;
     }catch(e){}
   }
+  if(S.settings.neural!==false&&voz&&voz.isReady()){
+    const my=++tok;$('owait').hidden=false;
+    voz.synth(text).then(b=>{
+      if(my!==tok)return;
+      $('owait').hidden=true;
+      player=new Audio(URL.createObjectURL(b));player.playbackRate=rateOf();
+      player.play().catch(()=>{player=null;ttsSpeak(text)});
+    }).catch(()=>{if(my===tok){$('owait').hidden=true;ttsSpeak(text)}});
+    return true;
+  }
   return ttsSpeak(text);
 }
-function stop(){try{synth&&synth.cancel()}catch(e){}try{if(player){player.pause();player=null}}catch(e){}}
+function stop(){tok++;const w=$('owait');if(w)w.hidden=true;try{synth&&synth.cancel()}catch(e){}try{if(player){player.pause();player=null}}catch(e){}}
 
 /* ---------- Pantalla completa ---------- */
 function show(text,{note='',record=true}={}){
@@ -318,7 +340,9 @@ const V={
   return `<div class="set"><label for="nm">Nombre para el saludo</label><input type="text" id="nm" value="${esc(s.name)}" placeholder="Opcional"></div>
   <div class="set"><label>Tamaño de letra</label><div class="seg">${[1,1.15,1.3,1.5].map((f,i)=>`<button class="${s.font===f?'sel':''}" data-font="${f}" style="font-size:${.8+i*.15}rem">A</button>`).join('')}</div></div>
   <div class="set"><div class="sw"><label for="rv" style="margin:0">Usar voz grabada (Sharvard) en las frases fijas</label><input type="checkbox" id="rv" ${s.recorded!==false?'checked':''}></div>
-   <p class="muted" style="margin:6px 0 0">${Object.keys(AUD).length?Object.keys(AUD).length+' frases grabadas.':'Todavía no hay frases grabadas.'} Lo que se escribe a mano usa la voz del teléfono.</p></div>
+   <p class="muted" style="margin:6px 0 0">${Object.keys(AUD).length?Object.keys(AUD).length+' frases grabadas.':'Todavía no hay frases grabadas.'}</p>
+   <div class="sw" style="margin-top:14px"><label for="nv" style="margin:0">Usar voz Sharvard para lo que se escribe</label><input type="checkbox" id="nv" ${s.neural!==false?'checked':''}></div>
+   <p class="muted" style="margin:6px 0 0" id="vozst">${esc(s.neural!==false?vozMsg:'Apagada: lo escrito usa la voz del teléfono.')}</p></div>
   <div class="set"><label for="vc">Voz del teléfono</label>
    ${voices.length?`<select id="vc"><option value="">Automática${cv?` (${esc(cv.name)})`:''}</option>${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select>`
    :`<p class="note" style="margin:0">No encontré una voz en español en este teléfono. En Android: Ajustes › Accesibilidad › Salida de texto a voz › Motor de Google › Instalar datos de voz › Español. Mientras tanto, las frases se muestran en grande.</p>`}
@@ -425,6 +449,7 @@ $('view').addEventListener('change',e=>{
   if(t.id==='hc'){S.settings.contrast=t.checked;save();applySettings()}
   if(t.id==='hs'){S.settings.history=t.checked;save()}
   if(t.id==='rv'){S.settings.recorded=t.checked;save()}
+  if(t.id==='nv'){S.settings.neural=t.checked;save();if(t.checked)startVoz();render()}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dlg').classList.contains('open'))$('dlg').classList.remove('open');else closeOver()}});
 
