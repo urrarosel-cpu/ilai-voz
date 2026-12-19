@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ILAI Voz</title>
+<meta name="claude:search" content="App de comunicación por voz para una paciente que no puede hablar. Se tocan frases grandes ya escritas, ordenadas por categoría, y el teléfono las dice en voz alta en español. Incluye botones fijos de sí y no, escala de dolor, escritura libre, favoritos y ajustes. Parecido a un tablero de comunicación aumentativa (CAA).">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ef,#121619);--card:light-dark(#ffffff,#1d2327);--ink:light-dark(#14181b,#f1f1ee);--soft:light-dark(#5a6268,#a9b1b6);--line:light-dark(#d9d5cc,#343c42);
+--brand:#0f4c5c;--red:#c62828;--yes:#1b7a3a;--no:#b3261e;
+--c-medico:#1f5fbf;--c-enfermeria:#0d6b6b;--c-cuidados:#6a3fa0;--c-alimentacion:#8a5a00;--c-emociones:#a5476a;--c-dolor:#c4501b;--c-ayuda:#c62828;--c-mias:#0f4c5c;
+--fs:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.hc{--bg:#fff;--card:#fff;--ink:#000;--soft:#000;--line:#000;color-scheme:light}
+html.hc .tile,html.hc .row,html.hc button{outline:3px solid #000;outline-offset:-3px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.35 Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:18px;min-height:56px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
+svg{width:1.6em;height:1.6em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app{max-width:680px;margin:0 auto;padding:0 14px calc(120px + env(safe-area-inset-bottom));min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:var(--bg)}
+header h1{flex:1;margin:0;font-size:1.25rem;line-height:1.1}
+header h1 small{display:block;font-size:.7rem;font-weight:400;color:var(--soft)}
+.ib{background:var(--card);border:2px solid var(--line);padding:0 14px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem}
+.help{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--red);color:#fff;font-size:1.5rem;font-weight:800;min-height:96px;margin:4px 0 14px;box-shadow:0 4px 0 #8e1b1b}
+.help small{display:block;font-size:.7rem;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:128px;padding:16px;color:#fff;font-size:1.1rem;font-weight:700;text-align:left;line-height:1.15;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tile svg{width:2em;height:2em}
+.tile.light{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;min-height:96px}
+.sec{margin:20px 0 8px;font-size:.8rem;font-weight:700;color:var(--soft)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:stretch;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.row .say{flex:1;text-align:left;padding:14px 16px;background:none;border-radius:0;font-size:1.1rem;font-weight:600;line-height:1.25}
+.row .star{width:64px;background:none;border-left:2px solid var(--line);border-radius:0;color:var(--soft)}
+.row .star.on{color:#d49a00}
+.row .star.on svg{fill:currentColor}
+.band{border-left:10px solid var(--k,var(--brand))}
+.note{background:light-dark(#fff4d6,#3a3018);border:2px solid #d9a400;border-radius:16px;padding:12px 14px;margin:6px 0 12px;font-size:.9rem;line-height:1.35}
+.note.red{background:light-dark(#fde8e8,#3b1d1d);border-color:var(--red)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#bar div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#bar button{min-height:80px;font-size:1.45rem;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px}
+.b-yes{background:var(--yes)}.b-no{background:var(--no)}.b-ns{background:#4f5b62}
+#over{position:fixed;inset:0;z-index:20;background:var(--card);display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#over.open{display:flex}
+#otext{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.15;overflow:auto;padding:10px;word-break:normal;overflow-wrap:break-word}
+#onote{margin:0 0 10px}
+#obtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#obtns button{min-height:76px;font-size:1.05rem;font-weight:700;background:var(--brand);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#obtns .x{background:#4f5b62}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.scale button{min-height:70px;font-size:1.5rem;font-weight:800;color:#fff;border:4px solid transparent}
+.scale button.sel{border-color:var(--ink);transform:scale(1.06)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--card);border:2px solid var(--line);padding:0 18px;font-weight:600}
+.chip.sel{background:var(--c-dolor);border-color:var(--c-dolor);color:#fff}
+.big{width:100%;min-height:76px;background:var(--brand);color:#fff;font-size:1.3rem;font-weight:800;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px}
+.big.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:1.05rem;min-height:60px}
+.preview{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px;font-size:1.15rem;font-weight:700;margin-top:14px}
+textarea,input[type=text],select{width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:max(16px,1.1rem)}
+textarea{min-height:170px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.set label{display:block;font-weight:700;margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seg button{background:var(--bg);border:2px solid var(--line);font-weight:700}
+.seg button.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+input[type=range]{width:100%;height:44px;accent-color:var(--brand)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw input{width:34px;height:34px;accent-color:var(--brand)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tabs button{flex:none;padding:0 14px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:.85rem}
+.tabs button.sel{background:var(--k);border-color:var(--k);color:#fff}
+.ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}
+.ed span{flex:1 1 100%;font-weight:600}
+.ed button{min-height:48px;padding:0 12px;background:var(--bg);border:2px solid var(--line);font-size:.8rem;font-weight:700}
+.ed button.danger{background:var(--red);color:#fff;border-color:var(--red)}
+#dlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#dlg.open{display:flex}
+#dlg div{background:var(--card);border-radius:20px;padding:20px;max-width:440px;width:100%}
+.card{background:var(--card);border:3px solid var(--brand);border-radius:20px;padding:20px;font-size:1.2rem;line-height:1.4;font-weight:600}
+.muted{color:var(--soft);font-size:.8rem}
+@media(max-width:380px){.scale{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:112px;font-size:1rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="back" aria-label="Volver" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver</button>
+    <h1 id="title">ILAI Voz<small>Mi voz, siempre conmigo</small></h1>
+    <button class="ib" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav id="bar" aria-label="Respuestas rápidas"><div>
+  <button class="b-yes" data-q="Sí.">SÍ</button>
+  <button class="b-no" data-q="No.">NO</button>
+  <button class="b-ns" data-q="No sé.">NO SÉ</button>
+</div></nav>
+
+<section id="over" role="dialog" aria-modal="true" aria-label="Mensaje">
+  <div id="onote" class="note red" hidden></div>
+  <div id="otext"></div>
+  <p id="ovoice" class="muted" style="text-align:center" hidden>No se pudo usar la voz. Muestra esta pantalla a la persona.</p>
+  <div id="obtns">
+    <button id="orep"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>Repetir</button>
+    <button id="ostop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Callar</button>
+    <button id="oclose" class="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Cerrar</button>
+  </div>
+</section>
+
+<div id="dlg" role="dialog" aria-modal="true"><div>
+  <p id="dtext" style="font-weight:700;margin-top:0"></p>
+  <div class="two"><button id="dno" class="big alt" style="margin:0">Cancelar</button><button id="dyes" class="big" style="margin:0;background:var(--red)">Sí, seguir</button></div>
+</div></div>
+
+<script>
+{
+/* ---------- Catálogo inicial ---------- */
+const CATS=[
+ {id:'medico',title:'Para el médico',icon:'medico'},
+ {id:'enfermeria',title:'Para enfermería',icon:'enfermeria'},
+ {id:'cuidados',title:'Cuidados y traqueostomía',icon:'cuidados'},
+ {id:'alimentacion',title:'Comida y gastrostomía',icon:'alimentacion'},
+ {id:'emociones',title:'Cómo me siento',icon:'emociones'},
+ {id:'ayuda',title:'Urgencias',icon:'ayuda'},
+ {id:'mias',title:'Mis frases',icon:'escribir'}
+];
+const SEED={
+ ayuda:['Me cuesta respirar.','Necesito aspiración de secreciones.','Tengo dolor en el pecho.','Siento palpitaciones.','Estoy mareada.','Tengo mucho dolor.','Tengo sangrado.','Necesito que venga una enfermera ahora.'],
+ medico:['¿Cómo está mi salud hoy?','¿Qué tipo de arritmia tuve?','¿Mi corazón está bien ahora?','¿Cómo salió mi electrocardiograma?','¿Cómo salieron mis exámenes de sangre?','¿Cómo están mi potasio y magnesio?','¿Tengo alguna infección todavía?','¿Necesito otros exámenes o un cardiólogo?','¿Cómo está evolucionando mi brazo?','¿Está funcionando bien mi gastrostomía?','¿Qué falta para que me den el alta?','¿Cuándo podría irme a casa?'],
+ enfermeria:['¿Cómo está mi presión?','¿Cómo están mis pulsaciones y mi saturación?','¿Tengo fiebre?','¿Qué medicamento me están poniendo?','¿Para qué sirve?','¿A qué hora me toca el próximo medicamento?','¿Me corresponde el losartán hoy?','¿Cuándo me corresponde el clonazepam?','¿Sigo recibiendo antibióticos?','¿Cuándo me harán la próxima curación?','¿A qué hora pasará el médico?','¿Cuánto tiempo estaré conectada al monitor?'],
+ cuidados:['Necesito ir al baño.','Necesito orinar.','Necesito ayuda para levantarme o caminar.','Necesito cambiar de posición.','Necesito limpieza de mi boca.','Necesito que revisen mi traqueostomía.','Necesito cambiar el filtro de mi traqueostomía.','Tengo frío.','Tengo calor.','Necesito descansar.','Necesito cargar mi celular.'],
+ alimentacion:['¿A qué hora me toca la alimentación?','¿Cuándo me darán agua?','Tengo hambre.','Tengo sed.','Tengo náuseas.','Me duele la gastrostomía.','Siento molestias en el abdomen.','Necesito que revisen mi gastrostomía.'],
+ emociones:['Estoy ansiosa.','Estoy preocupada.','Tengo miedo.','Me siento sola.','Necesito que me expliquen qué está pasando.','No entendí lo que me dijeron.','Por favor, explíqueme más despacio.','Necesito comunicarme con mi hijo.','Por favor, deme tiempo para escribir.','Gracias por cuidarme.']
+};
+const QUICK=['Sí.','No.','No sé.','No entiendo.','Ahora.','Más tarde.','Mejor.','Peor.','Gracias.','Por favor.'];
+const ZONES=['cabeza','boca','garganta','pecho','abdomen','brazo','espalda','piernas'];
+const PAIN=[['Sin dolor','#1b7a3a'],['Muy leve','#2e8b3e'],['Leve','#4f9a2e'],['Leve','#5f7d0e'],['Moderado','#7f6c00'],['Moderado','#b87400'],['Moderado','#c65f00'],['Fuerte','#c94a12'],['Fuerte','#c0361a'],['Muy fuerte','#a8231f'],['El peor dolor','#7f1414']];
+const CARD='Actualmente tengo dificultades para hablar debido a mi cirugía y traqueostomía. Puedo comprender y comunicarme por escrito. Por favor, deme tiempo para señalar mis preguntas. Muchas gracias.';
+const HELP='Por favor, necesito ayuda. ¿Puede venir una enfermera?';
+
+const I={
+ medico:'<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-3"/><circle cx="19" cy="11" r="2"/>',
+ enfermeria:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.5 9.5l4 5"/>',
+ cuidados:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+ alimentacion:'<path d="M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.5 9h11"/>',
+ emociones:'<path d="M12 20s-8-5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15 12 20 12 20z"/>',
+ ayuda:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ dolor:'<circle cx="12" cy="12" r="9"/><path d="M8 16.5c2.5-2 5.5-2 8 0M8.5 9.5l2 1M15.5 9.5l-2 1"/>',
+ escribir:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+ estrella:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
+ respuestas:'<path d="M4 5h16v11H9l-5 4z"/>',
+ tarjeta:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h10"/>',
+ voz:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- Almacenamiento local (versionado) ---------- */
+const KEY='ilaivoz.v1';
+let uid=Date.now();
+const nid=()=>'p'+(uid++).toString(36);
+function seedPhrases(){const out=[];for(const c in SEED)SEED[c].forEach((t,i)=>out.push({id:c+'-'+i,cat:c,text:t,fav:false,order:i}));return out}
+function fresh(){return{v:1,phrases:seedPhrases(),recent:[],settings:{name:'Ludovina',font:1,voice:'',rate:0.9,contrast:false,history:true,recorded:true}}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1)S=fresh();
+S.settings=Object.assign(fresh().settings,S.settings||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const phrasesOf=c=>S.phrases.filter(p=>p.cat===c).sort((a,b)=>a.order-b.order);
+
+/* ---------- Voz ---------- */
+const synth=window.speechSynthesis;
+let voices=[];
+function loadVoices(){try{voices=(synth?.getVoices()||[]).filter(v=>/^es/i.test(v.lang))}catch(e){voices=[]}}
+loadVoices();try{synth&&synth.addEventListener('voiceschanged',()=>{loadVoices();if(cur==='ajustes')render()})}catch(e){}
+function pickVoice(){
+  if(S.settings.voice){const v=voices.find(v=>v.voiceURI===S.settings.voice);if(v)return v}
+  for(const l of['es-CL','es-US','es-419','es-MX','es-AR','es-ES'])
+    {const v=voices.find(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase());if(v)return v}
+  return voices[0]||null;
+}
+let lastText='';
+/* Audios grabados (voz Catalina). Si una frase no tiene audio, usa la voz del teléfono. */
+let AUD={},player=null;
+fetch('audio/index.json').then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==='object')AUD=j}).catch(()=>{});
+function ttsSpeak(text){
+  try{
+    if(synth&&window.SpeechSynthesisUtterance){
+      synth.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-CL';
+      u.rate=S.settings.rate;u.volume=1;
+      u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')$('ovoice').hidden=false};
+      synth.speak(u);return true;
+    }
+  }catch(e){}
+  return false;
+}
+function speak(text){
+  lastText=text;stop();
+  const f=S.settings.recorded!==false&&AUD[text];
+  if(f){
+    try{
+      player=new Audio(f);
+      player.playbackRate=Math.min(1.5,Math.max(.6,S.settings.rate/0.9));
+      player.play().catch(()=>{player=null;ttsSpeak(text)});
+      return true;
+    }catch(e){}
+  }
+  return ttsSpeak(text);
+}
+function stop(){try{synth&&synth.cancel()}catch(e){}try{if(player){player.pause();player=null}}catch(e){}}
+
+/* ---------- Pantalla completa ---------- */
+function show(text,{note='',record=true}={}){
+  const ok=speak(text);
+  $('ovoice').hidden=ok;
+  const t=$('otext');t.textContent=text;
+  const n=text.length;
+  t.style.fontSize=n<8?'4.4rem':n<25?'3rem':n<60?'2.3rem':n<120?'1.8rem':'1.4rem';
+  $('onote').hidden=!note;$('onote').textContent=note;
+  $('over').classList.add('open');
+  if(record&&S.settings.history){S.recent=[text,...S.recent.filter(x=>x!==text)].slice(0,15);save()}
+}
+function closeOver(){stop();$('over').classList.remove('open')}
+$('orep').onclick=()=>{$('ovoice').hidden=speak(lastText)};
+$('ostop').onclick=stop;
+$('oclose').onclick=closeOver;
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>show(b.dataset.q,{record:false}));
+
+/* ---------- Confirmación en pantalla ---------- */
+let dlgYes=null;
+function ask(text,fn){$('dtext').textContent=text;dlgYes=fn;$('dlg').classList.add('open')}
+$('dno').onclick=()=>$('dlg').classList.remove('open');
+$('dyes').onclick=()=>{$('dlg').classList.remove('open');dlgYes&&dlgYes()};
+
+/* ---------- Vistas ---------- */
+let cur='inicio';
+const pain={lvl:null,zones:[],other:''};
+let draft='';
+let editCat='medico',editing=null,confirmDel=null;
+
+function phraseRow(p,k){
+  return `<div class="row band" style="--k:var(--c-${k||p.cat})"><button class="say" data-say="${esc(p.id)}">${esc(p.text)}</button><button class="star${p.fav?' on':''}" data-fav="${esc(p.id)}" aria-label="${p.fav?'Quitar de favoritos':'Agregar a favoritos'}">${ic('estrella')}</button></div>`;
+}
+const V={
+ inicio(){
+  const nm=S.settings.name.trim();
+  return `${nm?`<p style="margin:0 0 6px;font-size:1.1rem">Hola, <b>${esc(nm)}</b></p>`:''}
+  <button class="help" id="helpbtn">${ic('ayuda')}<span>AYUDA<small>Dice en voz alta que necesitas una enfermera</small></span></button>
+  <div class="grid">
+   ${CATS.filter(c=>c.id!=='ayuda'&&c.id!=='mias').map(c=>`<button class="tile" style="background:var(--c-${c.id})" data-go="${c.id}">${ic(c.icon)}${esc(c.title)}</button>`).join('')}
+   <button class="tile" style="background:var(--c-dolor)" data-go="dolor">${ic('dolor')}Tengo dolor</button>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <button class="tile light" data-go="escribir">${ic('escribir')}Escribir y decir</button>
+   <button class="tile light" data-go="favoritos">${ic('estrella')}Favoritas</button>
+   <button class="tile light" data-go="respuestas">${ic('respuestas')}Más respuestas</button>
+   <button class="tile light" data-go="tarjeta">${ic('tarjeta')}Mi tarjeta</button>
+  </div>`;
+ },
+ ayuda(){
+  return `<div class="note red"><b>Toca también el timbre del hospital.</b> Este teléfono solo habla en voz alta: no llama a nadie ni avisa a enfermería.</div>
+  <button class="big" style="background:var(--red)" id="helpagain">${ic('voz')}Decir otra vez: necesito ayuda</button>
+  <p class="sec">Urgencias</p><div class="list">${phrasesOf('ayuda').map(p=>phraseRow(p)).join('')}</div>`;
+ },
+ cat(id){
+  const ps=phrasesOf(id);
+  return `<p class="muted" style="margin:0 0 10px">Toca una frase y el teléfono la dice. La estrella la guarda en favoritas.</p>
+  <div class="list">${ps.map(p=>phraseRow(p)).join('')||'<p>No hay frases. Agrégalas en Ajustes.</p>'}</div>`;
+ },
+ dolor(){
+  return `<p class="sec" style="margin-top:0">1. ¿Cuánto duele? (0 = nada, 10 = el peor)</p>
+  <div class="scale">${PAIN.map((p,i)=>`<button class="${pain.lvl===i?'sel':''}" style="background:${p[1]}" data-lvl="${i}" aria-label="${i}, ${p[0]}">${i}</button>`).join('')}</div>
+  ${pain.lvl!=null?`<p style="font-weight:700;margin:8px 0 0">${pain.lvl}: ${PAIN[pain.lvl][0]}</p>`:''}
+  <p class="sec">2. ¿Dónde? (puedes elegir varias)</p>
+  <div class="chips">${ZONES.map(z=>`<button class="chip${pain.zones.includes(z)?' sel':''}" data-zone="${z}">${z[0].toUpperCase()+z.slice(1)}</button>`).join('')}</div>
+  <input type="text" id="otherzone" placeholder="Otro lugar (escríbelo)" value="${esc(pain.other)}" style="margin-top:10px">
+  <div class="preview" id="painprev">${esc(painText()||'Elige un número.')}</div>
+  <button class="big" style="background:var(--c-dolor)" id="painsay">${ic('voz')}Decir</button>`;
+ },
+ escribir(){
+  return `<textarea id="draft" placeholder="Escribe aquí lo que quieres decir…">${esc(draft)}</textarea>
+  <button class="big" id="wsay">${ic('voz')}Decir en voz alta</button>
+  <div class="two"><button class="big alt" id="wclear">Borrar</button><button class="big alt" id="wsave">Guardar en favoritas</button></div>`;
+ },
+ favoritos(){
+  const f=S.phrases.filter(p=>p.fav);
+  return `<p class="sec" style="margin-top:0">Favoritas</p>
+  <div class="list">${f.map(p=>phraseRow(p)).join('')||'<p class="muted">Aún no hay. Toca la estrella junto a una frase para guardarla aquí.</p>'}</div>
+  ${S.settings.history?`<p class="sec">Dichas hace poco</p>
+  <div class="list">${S.recent.map((t,i)=>`<div class="row"><button class="say" data-rec="${i}">${esc(t)}</button></div>`).join('')||'<p class="muted">Todavía nada.</p>'}</div>`:''}`;
+ },
+ respuestas(){
+  return `<div class="grid">${QUICK.map((q,i)=>`<button class="tile light" style="min-height:84px;font-size:1.3rem;justify-content:center" data-quick="${i}">${esc(q.replace('.','').toUpperCase())}</button>`).join('')}</div>`;
+ },
+ tarjeta(){
+  return `<div class="card">${esc(CARD)}</div>
+  <button class="big" id="cardsay">${ic('voz')}Decir y mostrar en grande</button>`;
+ },
+ ajustes(){
+  const s=S.settings,cv=pickVoice();
+  return `<div class="set"><label for="nm">Nombre para el saludo</label><input type="text" id="nm" value="${esc(s.name)}" placeholder="Opcional"></div>
+  <div class="set"><label>Tamaño de letra</label><div class="seg">${[1,1.15,1.3,1.5].map((f,i)=>`<button class="${s.font===f?'sel':''}" data-font="${f}" style="font-size:${.8+i*.15}rem">A</button>`).join('')}</div></div>
+  <div class="set"><div class="sw"><label for="rv" style="margin:0">Usar voz grabada (Catalina) en las frases fijas</label><input type="checkbox" id="rv" ${s.recorded!==false?'checked':''}></div>
+   <p class="muted" style="margin:6px 0 0">${Object.keys(AUD).length?Object.keys(AUD).length+' frases grabadas.':'Todavía no hay frases grabadas.'} Lo que se escribe a mano usa la voz del teléfono.</p></div>
+  <div class="set"><label for="vc">Voz del teléfono</label>
+   ${voices.length?`<select id="vc"><option value="">Automática${cv?` (${esc(cv.name)})`:''}</option>${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select>`
+   :`<p class="note" style="margin:0">No encontré una voz en español en este teléfono. En Android: Ajustes › Accesibilidad › Salida de texto a voz › Motor de Google › Instalar datos de voz › Español. Mientras tanto, las frases se muestran en grande.</p>`}
+   <label for="rt" style="margin-top:14px">Velocidad: <span id="rtv">${s.rate.toFixed(1)}</span></label>
+   <input type="range" id="rt" min="0.5" max="1.4" step="0.1" value="${s.rate}">
+   <button class="big alt" id="test">${ic('voz')}Probar voz</button></div>
+  <div class="set"><div class="sw"><label for="hc" style="margin:0">Alto contraste (blanco y negro)</label><input type="checkbox" id="hc" ${s.contrast?'checked':''}></div></div>
+  <div class="set"><div class="sw"><label for="hs" style="margin:0">Guardar frases dichas hace poco</label><input type="checkbox" id="hs" ${s.history?'checked':''}></div>
+   <button class="big alt" id="clr">Borrar historial</button></div>
+  <button class="big" data-go="editar">${ic('escribir')}Editar frases</button>
+  <button class="big alt" id="reset">Volver a las frases originales</button>
+  <p class="muted" style="margin-top:18px">ILAI Voz no es un dispositivo médico. El botón de ayuda solo habla: no avisa al hospital. Todo se guarda solo en este teléfono; nada se envía a internet.</p>`;
+ },
+ editar(){
+  const c=CATS.find(c=>c.id===editCat);
+  const ps=phrasesOf(editCat);
+  return `<div class="tabs">${CATS.map(c=>`<button style="--k:var(--c-${c.id})" class="${c.id===editCat?'sel':''}" data-ecat="${c.id}">${esc(c.title)}</button>`).join('')}</div>
+  <p class="sec">${esc(c.title)}</p>
+  <div class="list">${ps.map((p,i)=>editing===p.id?
+   `<div class="ed"><input type="text" id="edtx" value="${esc(p.text)}"><button data-esave="${p.id}">Guardar</button><button data-ecancel="1">Cancelar</button></div>`:
+   `<div class="ed"><span>${esc(p.text)}</span>
+    <button data-up="${p.id}" ${i?'':'disabled'} aria-label="Subir">▲ Subir</button><button data-down="${p.id}" ${i<ps.length-1?'':'disabled'} aria-label="Bajar">▼ Bajar</button>
+    <button data-edit="${p.id}">Editar</button>
+    <button class="${confirmDel===p.id?'danger':''}" data-del="${p.id}">${confirmDel===p.id?'¿Seguro? Borrar':'Borrar'}</button></div>`).join('')}</div>
+  <p class="sec">Agregar frase nueva</p>
+  <input type="text" id="newtx" placeholder="Escribe la frase nueva">
+  <button class="big" id="add">Agregar</button>`;
+ }
+};
+const TITLES={inicio:'ILAI Voz',ayuda:'Ayuda',dolor:'Tengo dolor',escribir:'Escribir y decir',favoritos:'Favoritas',respuestas:'Respuestas',tarjeta:'Mi tarjeta',ajustes:'Ajustes',editar:'Editar frases'};
+
+function applySettings(){
+  document.documentElement.style.setProperty('--fs',(20*S.settings.font)+'px');
+  document.documentElement.classList.toggle('hc',!!S.settings.contrast);
+}
+function painText(){
+  if(pain.lvl==null)return'';
+  if(pain.lvl===0)return'No tengo dolor.';
+  const z=[...pain.zones.map(z=>(['cabeza','boca','garganta','espalda'].includes(z)?'la ':z==='piernas'?'las ':'el ')+z)];
+  if(pain.other.trim())z.push(pain.other.trim());
+  const where=z.length?' en '+(z.length>1?z.slice(0,-1).join(', ')+' y '+z.at(-1):z[0]):'';
+  return `Tengo dolor${where}, de intensidad ${pain.lvl} sobre 10.`;
+}
+
+function route(){
+  const h=location.hash.slice(1)||'inicio';
+  cur=(V[h]||CATS.some(c=>c.id===h))?h:'inicio';
+  if(cur!=='editar'){editing=null;confirmDel=null}
+  render();window.scrollTo(0,0);
+}
+function render(){
+  const cat=CATS.find(c=>c.id===cur);
+  $('view').innerHTML=cat&&cur!=='ayuda'?V.cat(cur):V[cur]();
+  const t=cat&&cur!=='ayuda'?cat.title:TITLES[cur];
+  $('title').innerHTML=cur==='inicio'?'ILAI Voz<small>Mi voz, siempre conmigo</small>':esc(t);
+  $('back').hidden=cur==='inicio';
+  $('gear').hidden=cur!=='inicio';
+}
+const go=v=>{location.hash=v==='inicio'?'':v;if(v==='inicio'&&!location.hash)route()};
+$('back').onclick=()=>{go(cur==='editar'?'ajustes':'inicio')};
+$('gear').onclick=()=>go('ajustes');
+addEventListener('hashchange',()=>{closeOver();route()});
+
+/* ---------- Eventos ---------- */
+const findP=id=>S.phrases.find(p=>p.id===id);
+$('view').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)return go(d.go);
+  if(b.id==='helpbtn'){go('ayuda');show(HELP,{note:'Toca también el timbre del hospital. Este teléfono solo habla, no avisa a nadie.',record:false});return}
+  if(b.id==='helpagain')return show(HELP,{note:'Toca también el timbre del hospital.',record:false});
+  if(d.say){const p=findP(d.say);if(p)show(p.text,{note:p.cat==='ayuda'?'Toca también el timbre del hospital.':''});return}
+  if(d.fav){const p=findP(d.fav);if(p){p.fav=!p.fav;save();render()}return}
+  if(d.rec)return show(S.recent[+d.rec]);
+  if(d.quick)return show(QUICK[+d.quick],{record:false});
+  if(d.lvl){pain.lvl=+d.lvl;return render()}
+  if(d.zone){const z=d.zone;pain.zones=pain.zones.includes(z)?pain.zones.filter(x=>x!==z):[...pain.zones,z];return render()}
+  if(b.id==='painsay'){const t=painText();if(t)show(t);return}
+  if(b.id==='wsay'){const t=$('draft').value.trim();if(t)show(t);return}
+  if(b.id==='wclear'){draft='';$('draft').value='';stop();snap();return}
+  if(b.id==='wsave'){const t=$('draft').value.trim();if(!t)return;S.phrases.push({id:nid(),cat:'mias',text:t,fav:true,order:999});save();b.textContent='Guardada ✓';return}
+  if(b.id==='cardsay')return show(CARD,{record:false});
+  if(d.font){S.settings.font=+d.font;save();applySettings();return render()}
+  if(b.id==='test')return ttsSpeak('Hola. Esta es mi voz. ¿Me escucha bien?');
+  if(b.id==='clr'){S.recent=[];save();b.textContent='Historial borrado ✓';return}
+  if(b.id==='reset')return ask('¿Volver a las frases originales? Se perderán las frases que agregaste o cambiaste.',()=>{S.phrases=seedPhrases();save();render()});
+  if(d.ecat){editCat=d.ecat;editing=null;confirmDel=null;return render()}
+  if(d.edit){editing=d.edit;confirmDel=null;render();$('edtx')?.focus();return}
+  if(d.ecancel){editing=null;return render()}
+  if(d.esave){const p=findP(d.esave),t=$('edtx').value.trim();if(p&&t){p.text=t;save()}editing=null;return render()}
+  if(d.del){if(confirmDel!==d.del){confirmDel=d.del;return render()}S.phrases=S.phrases.filter(p=>p.id!==d.del);confirmDel=null;save();return render()}
+  if(d.up||d.down){const ps=phrasesOf(editCat);const i=ps.findIndex(p=>p.id===(d.up||d.down));const j=d.up?i-1:i+1;if(ps[j]){ps.forEach((p,k)=>p.order=k);[ps[i].order,ps[j].order]=[ps[j].order,ps[i].order];save()}return render()}
+  if(b.id==='add'){const t=$('newtx').value.trim();if(!t)return;const ps=phrasesOf(editCat);S.phrases.push({id:nid(),cat:editCat,text:t,fav:false,order:ps.length?ps.at(-1).order+1:0});save();return render()}
+});
+$('view').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='draft'){draft=t.value;snap()}
+  if(t.id==='otherzone'){pain.other=t.value;$('painprev').textContent=painText()||'Elige un número.'}
+  if(t.id==='nm'){S.settings.name=t.value;save()}
+  if(t.id==='rt'){S.settings.rate=+t.value;$('rtv').textContent=(+t.value).toFixed(1);save()}
+});
+$('view').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='vc'){S.settings.voice=t.value;save()}
+  if(t.id==='hc'){S.settings.contrast=t.checked;save();applySettings()}
+  if(t.id==='hs'){S.settings.history=t.checked;save()}
+  if(t.id==='rv'){S.settings.recorded=t.checked;save()}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dlg').classList.contains('open'))$('dlg').classList.remove('open');else closeOver()}});
+
+/* Conserva lo escrito si la página se recarga */
+const hot=window.claude?.hot;
+const snap=()=>hot?.snapshot?.(()=>({draft}));
+const start=d=>{if(d&&typeof d.draft==='string')draft=d.draft;applySettings();route()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+/* Modo sin internet (solo cuando la app se abre fuera de un marco) */
+try{if('serviceWorker' in navigator&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
